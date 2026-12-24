@@ -1,0 +1,168 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --color-noche: #0a1433;
+  --color-marino: #101f4d;
+  --color-marino-2: #1a2d66;
+  --color-real: #2f55c4;
+  --color-plata: #b4c0d9;
+  --color-plata-2: #8595b8;
+  --color-oro: #e9b949;
+  --color-morado: #9a62d4;
+  --color-ocupado: #3a4763;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-noche);
+  color: #fff;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Rotulación: la misma familia, a su anchura máxima, como la señalética del estadio. */
+@utility rotulo {
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+}
+
+@utility cifras {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-oro);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .superficie {
+    background: rgb(10 20 51 / 0.9);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgb(180 192 217 / 0.16);
+  }
+  .btn-primario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    white-space: nowrap;
+    padding: 0 1.4rem;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--color-noche);
+    font-weight: 700;
+    transition: background 0.2s;
+  }
+  .btn-primario:hover:not(:disabled) {
+    background: #dfe7fb;
+  }
+  .btn-primario:disabled {
+    background: rgb(180 192 217 / 0.2);
+    color: var(--color-plata);
+  }
+  .btn-secundario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    white-space: nowrap;
+    padding: 0 1.2rem;
+    border-radius: 999px;
+    border: 1px solid rgb(180 192 217 / 0.4);
+    font-weight: 600;
+    transition: background 0.2s;
+  }
+  .btn-secundario:hover {
+    background: rgb(180 192 217 / 0.14);
+  }
+  .btn-icono {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    flex: none;
+    transition: background 0.2s;
+  }
+  .btn-icono:hover:not(:disabled) {
+    background: rgb(180 192 217 / 0.16);
+  }
+  .btn-icono:disabled {
+    opacity: 0.35;
+  }
+  .stand-label {
+    white-space: nowrap;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-noche);
+    font-size: 13px;
+    font-weight: 700;
+    font-stretch: 112%;
+  }
+  .stand-label:hover {
+    background: var(--color-oro);
+  }
+  /* Butaca vista de frente: respaldo redondeado arriba */
+  .butaca {
+    flex: none;
+    width: 2.25rem;
+    height: 2.5rem;
+    border-radius: 9px 9px 4px 4px;
+    font-size: 12px;
+    font-weight: 700;
+    font-stretch: 88%;
+    font-variant-numeric: tabular-nums;
+    transition:
+      transform 0.15s,
+      background 0.2s;
+  }
+  .butaca:not([aria-disabled='true']):hover {
+    transform: translateY(-3px);
+  }
+}
+
+.scroll-fino {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(180 192 217 / 0.35) transparent;
+}
+.sin-barra {
+  scrollbar-width: none;
+}
+
+dialog::backdrop {
+  background: rgb(4 9 26 / 0.72);
+  backdrop-filter: blur(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

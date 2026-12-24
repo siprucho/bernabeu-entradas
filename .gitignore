@@ -1,0 +1,6 @@
+node_modules
+dist
+dist-standalone
+.env*.local
+*.zip
+__pycache__
