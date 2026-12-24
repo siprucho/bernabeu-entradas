@@ -11,13 +11,13 @@ Demostración no oficial. Los partidos, precios y disponibilidad son simulados y
 Con Python 3.9 o superior:
 
 ```bash
-python ejecutar.py          # instala, compila, sirve y abre el navegador
-python ejecutar.py --dev    # desarrollo, con recarga al guardar
-python ejecutar.py --demo   # versión ya compilada, sin Node.js
+python3 ejecutar.py         # instala, compila, sirve y abre el navegador
+python3 ejecutar.py --dev    # desarrollo, con recarga al guardar
+python3 ejecutar.py --demo   # versión ya compilada, sin Node.js
 ```
 
 Compilar necesita Node.js 22.12 o superior. Sin él, el script sirve la versión de `demo/`.
-En algunos sistemas el comando es `python3`.
+En Windows el comando es `python`. Si la página no arranca, muestra el motivo en pantalla y la terminal avisa de los archivos que falten.
 
 También se puede usar npm directamente:
 

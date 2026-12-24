@@ -6,10 +6,48 @@
     <meta name="theme-color" content="#0a1433" />
     <meta name="description" content="Elige tu asiento en el Santiago Bernabéu sobre un modelo 3D del estadio." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1433'/%3E%3Crect x='5' y='8' width='22' height='16' rx='6' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3Crect x='11' y='13' width='10' height='6' rx='1.5' fill='%23d8b45c'/%3E%3C/svg%3E" />
+    <script>
+      // Script clásico, fuera de la app: si el código principal no arranca, lo explica en pantalla.
+      ;(function () {
+        var errores = []
+        function revisar(final) {
+          var raiz = document.getElementById('root')
+          if (!raiz || (raiz.firstChild && !document.getElementById('arranque'))) return
+          if (!errores.length && !final) return
+          raiz.innerHTML =
+            '<div id="arranque"><div><p><strong>La aplicación no ha podido arrancar</strong></p><p>Recarga la página. Si sigue igual, ábrela en otro navegador y copia este texto:</p><pre></pre></div></div>'
+          raiz.querySelector('pre').textContent = (errores.join('\n') || 'El código no ha terminado de cargar en 20 segundos.') + '\n' + location.href + '\n' + navigator.userAgent
+        }
+        function anotar(texto) {
+          errores.push(texto)
+          setTimeout(revisar, 1500)
+        }
+        addEventListener(
+          'error',
+          function (e) {
+            var t = e.target
+            if (t && t !== window && (t.src || t.href)) anotar('No se ha cargado: ' + (t.src || t.href))
+            else anotar((e.message || 'Error') + (e.filename ? ' (' + e.filename + ':' + e.lineno + ')' : ''))
+          },
+          true,
+        )
+        addEventListener('unhandledrejection', function (e) {
+          anotar(String((e.reason && e.reason.message) || e.reason))
+        })
+        setTimeout(function () {
+          revisar(true)
+        }, 20000)
+      })()
+    </script>
+    <style>
+      body { margin: 0; background: #0a1433; color: #fff }
+      #arranque { display: grid; place-items: center; min-height: 100vh; padding: 24px; box-sizing: border-box; font: 16px/1.5 -apple-system, 'Helvetica Neue', Arial, sans-serif }
+      #arranque pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 640px; padding: 16px; border: 1px solid #8595b8; border-radius: 8px; font-size: 13px; user-select: text; -webkit-user-select: text }
+    </style>
     <title>Entradas Bernabéu</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div id="arranque"><p>Cargando el estadio</p></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -14,9 +14,6 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: standalone ? 'dist-standalone' : 'dist',
       chunkSizeWarningLimit: 1400,
-      rollupOptions: standalone
-        ? {}
-        : { output: { manualChunks: { three: ['three'], r3f: ['@react-three/fiber', '@react-three/drei'] } } },
     },
   }
 })

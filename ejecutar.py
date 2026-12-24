@@ -14,6 +14,7 @@ import functools
 import http.server
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -24,6 +25,7 @@ RAIZ = Path(__file__).resolve().parent
 DEMO = RAIZ / "demo"
 DEMO_HTML = "entradas-bernabeu.html"
 NODE_MINIMO = (22, 12)
+PYTHON = "python" if sys.platform == "win32" else "python3"
 
 
 def node_disponible():
@@ -54,7 +56,10 @@ def instalar(npm):
         ejecutar(npm, "ci")
 
 
-class Servidor(http.server.SimpleHTTPRequestHandler):
+class Manejador(http.server.SimpleHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"  # reutiliza conexiones en vez de abrir una por archivo
+    pagina = ""
+
     # Windows puede asociar .js a text/plain, y el navegador rechazaría los módulos.
     extensions_map = {
         **http.server.SimpleHTTPRequestHandler.extensions_map,
@@ -63,17 +68,48 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
         ".woff2": "font/woff2",
     }
 
+    def do_GET(self):
+        if self.path.split("?")[0] == "/" and self.pagina:
+            self.path = self.path.replace("/", f"/{self.pagina}", 1)
+        super().do_GET()
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+    def log_request(self, code="-", size="-"):
+        if int(code) >= 400:
+            print(f"Aviso: {code} al pedir {self.path}", flush=True)
+
     def log_message(self, *_):
         pass
 
 
+class Servidor(http.server.ThreadingHTTPServer):
+    request_queue_size = 64
+    daemon_threads = True
+
+
+def ocupado(puerto):
+    """Comprueba también IPv6: otro programa en ::1 no impide abrir el puerto, pero se cruzaría con este."""
+    for direccion in ("127.0.0.1", "::1"):
+        try:
+            with socket.create_connection((direccion, puerto), timeout=0.5):
+                return True
+        except OSError:
+            pass
+    return False
+
+
 def servir(carpeta, pagina, puerto, abrir):
-    manejador = functools.partial(Servidor, directory=str(carpeta))
+    Manejador.pagina = pagina
     try:
-        servidor = http.server.ThreadingHTTPServer(("127.0.0.1", puerto), manejador)
+        if ocupado(puerto):
+            raise OSError
+        servidor = Servidor(("127.0.0.1", puerto), functools.partial(Manejador, directory=str(carpeta)))
     except OSError:
-        sys.exit(f"El puerto {puerto} está ocupado. Prueba con: python ejecutar.py --puerto {puerto + 1}")
-    url = f"http://localhost:{puerto}/{pagina}"
+        sys.exit(f"El puerto {puerto} está ocupado. Prueba con: {PYTHON} ejecutar.py --puerto {puerto + 1}")
+    url = f"http://127.0.0.1:{puerto}/"  # con «localhost» el navegador podría probar antes otra dirección
     print(f"\nListo: {url}\nPulsa Ctrl+C para parar.", flush=True)
     if abrir:
         threading.Timer(0.5, webbrowser.open, [url]).start()
